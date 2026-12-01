@@ -11,11 +11,23 @@ dependencies = [
     "pypdf>=5.0",
     "pillow>=10.0",
     "pydantic>=2.7",
-    "paddlepaddle>=3.2",
-    "paddleocr[doc-parser]>=3.3",
 ]
 
 [project.optional-dependencies]
+paddle = [
+    "paddlepaddle>=3.2",
+    "paddleocr[doc-parser]>=3.3",
+]
+ocria = [
+    "transformers>=5.3",
+    "accelerate",
+    "torch",
+    "torchvision",
+    "pypdfium2>=5.14.0",
+]
+nano = [
+    "liteparse",
+]
 fast = [
     "onnxruntime>=1.30.0",
     "pypdfium2>=5.14.0",

@@ -20,7 +20,7 @@ class BoundingBox(BaseModel):
 
 class Element(BaseModel):
     type: Literal["text", "table", "formula", "chart", "other"]
-    bbox: BoundingBox
+    bbox: BoundingBox | None
     reading_order: int = Field(ge=1)
     text: str | None = None
     confidence: float | None = Field(default=None, ge=0, le=1)

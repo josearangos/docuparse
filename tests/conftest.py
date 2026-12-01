@@ -24,6 +24,7 @@ class FakeEngine:
         self.low_confidence = False
         self.raise_error = False
         self.delay = 0.0
+        self.null_bbox = False
 
     def is_ready(self):
         return self.ready
@@ -47,22 +48,23 @@ class FakeEngine:
         if n in self.fail_pages:
             return EnginePage(page_number=n, width=100, height=100, error="x")
         page = EnginePage(page_number=n, width=800, height=1000)
+        box = None if self.null_bbox else BOX
         if self.blank:
             return page
         conf = 0.2 if self.low_confidence else None
         page.elements.append(
-            Element(type="text", bbox=BOX, reading_order=1, text=SPANISH, confidence=conf)
+            Element(type="text", bbox=box, reading_order=1, text=SPANISH, confidence=conf)
         )
         table = Table(
-            bbox=BOX,
+            bbox=box,
             reading_order=2,
             text="a | b",
             rows=[[Cell(text="a"), Cell(text="b", col_span=2)]],
         )
         page.tables.append(table)
         page.elements.append(table)
-        page.elements.append(Element(type="formula", bbox=BOX, reading_order=3, text="E=mc^2"))
-        page.elements.append(Element(type="chart", bbox=BOX, reading_order=4, text=None))
+        page.elements.append(Element(type="formula", bbox=box, reading_order=3, text="E=mc^2"))
+        page.elements.append(Element(type="chart", bbox=box, reading_order=4, text=None))
         return page
 
 

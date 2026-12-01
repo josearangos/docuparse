@@ -111,7 +111,10 @@ components:
       required: [type, bbox, reading_order, text, confidence]
       properties:
         type: { type: string, enum: [text, table, formula, chart, other] }
-        bbox: { $ref: '#/components/schemas/BoundingBox' }
+        bbox:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/BoundingBox'
         reading_order: { type: integer, minimum: 1 }
         text: { type: string, nullable: true }
         confidence: { type: number, minimum: 0, maximum: 1, nullable: true }

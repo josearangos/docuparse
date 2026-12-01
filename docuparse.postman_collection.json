@@ -365,6 +365,163 @@
           ]
         }
       ]
+    },
+    {
+      "name": "engines",
+      "item": [
+        {
+          "name": "OCRia-1 (ocria, port 8002)",
+          "item": [
+            {
+              "name": "Health",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "http://localhost:8002/health",
+                  "host": [
+                    "localhost:8002"
+                  ],
+                  "path": [
+                    "health"
+                  ],
+                  "protocol": "http"
+                }
+              }
+            },
+            {
+              "name": "OCR - factura.png",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "file",
+                      "type": "file",
+                      "src": "tests/samples/factura.png"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "http://localhost:8002/ocr",
+                  "host": [
+                    "localhost:8002"
+                  ],
+                  "path": [
+                    "ocr"
+                  ],
+                  "protocol": "http"
+                }
+              }
+            },
+            {
+              "name": "OCR - informe.pdf",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "file",
+                      "type": "file",
+                      "src": "tests/samples/informe.pdf"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "http://localhost:8002/ocr",
+                  "host": [
+                    "localhost:8002"
+                  ],
+                  "path": [
+                    "ocr"
+                  ],
+                  "protocol": "http"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "OCRia-nano-1 (ocria_nano, port 8003)",
+          "item": [
+            {
+              "name": "Health",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "http://localhost:8003/health",
+                  "host": [
+                    "localhost:8003"
+                  ],
+                  "path": [
+                    "health"
+                  ],
+                  "protocol": "http"
+                }
+              }
+            },
+            {
+              "name": "OCR - factura.png",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "file",
+                      "type": "file",
+                      "src": "tests/samples/factura.png"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "http://localhost:8003/ocr",
+                  "host": [
+                    "localhost:8003"
+                  ],
+                  "path": [
+                    "ocr"
+                  ],
+                  "protocol": "http"
+                }
+              }
+            },
+            {
+              "name": "OCR - informe.pdf",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "file",
+                      "type": "file",
+                      "src": "tests/samples/informe.pdf"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "http://localhost:8003/ocr",
+                  "host": [
+                    "localhost:8003"
+                  ],
+                  "path": [
+                    "ocr"
+                  ],
+                  "protocol": "http"
+                }
+              }
+            }
+          ]
+        }
+      ]
     }
   ],
   "variable": [

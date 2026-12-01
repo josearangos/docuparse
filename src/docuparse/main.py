@@ -20,15 +20,10 @@ def _error(status: int, code: str, message: str) -> JSONResponse:
 
 
 def _build_engine():
-    """DOCUPARSE_ENGINE=paddle_vl (default, structured) or rapidocr (fast CPU, text only)."""
-    name = os.environ.get("DOCUPARSE_ENGINE", "paddle_vl")
-    if name == "rapidocr":
-        from docuparse.engine.rapid import RapidOcrEngine
+    """DOCUPARSE_ENGINE: paddle_vl (default), rapidocr, ocria or ocria_nano. Unknown values stop startup."""
+    from docuparse.engine.registry import build_engine
 
-        return RapidOcrEngine()
-    from docuparse.engine.paddle_vl import PaddleVLEngine
-
-    return PaddleVLEngine()
+    return build_engine(os.environ.get("DOCUPARSE_ENGINE", "paddle_vl"))
 
 
 def create_app(service: DocumentService | None = None) -> FastAPI:
@@ -38,7 +33,13 @@ def create_app(service: DocumentService | None = None) -> FastAPI:
     async def lifespan(app: FastAPI):
         if service is None:
             engine = _build_engine()
-            engine.load()  # the model loads once at startup
+            try:
+                engine.load()  # the model loads once at startup
+            except OSError:
+                # missing model files: stay up but not ready (/health 503), no paths in logs or bodies
+                logging.getLogger("docuparse").error(
+                    "engine failed to load its model files; the service is not ready"
+                )
             app.state.service = DocumentService(engine)
         else:
             app.state.service = service

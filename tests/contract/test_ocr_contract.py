@@ -13,12 +13,12 @@ SCHEMAS = SPEC["components"]["schemas"]
 def _check(value, schema):
     if "$ref" in schema:
         return _check(value, SCHEMAS[schema["$ref"].split("/")[-1]])
+    if value is None:
+        assert schema.get("nullable"), f"unexpected null for {schema}"
+        return
     if "allOf" in schema:
         for part in schema["allOf"]:
             _check(value, part)
-        return
-    if value is None:
-        assert schema.get("nullable"), f"unexpected null for {schema}"
         return
     t = schema.get("type")
     if t == "object":
@@ -56,3 +56,15 @@ def test_error_matches_contract(client):
 def test_health_matches_contract(client):
     r = client.get("/health")
     _check(r.json(), {"$ref": "#/components/schemas/HealthResponse"})
+
+
+def test_null_bbox_is_valid(client, engine):
+    engine.null_bbox = True
+    r = client.post("/ocr", files={"file": ("f.png", make_png(), "image/png")})
+    assert r.status_code == 200
+    body = r.json()
+    page = body["pages"][0]
+    assert page["elements"] and page["tables"]
+    for item in [*page["elements"], *page["tables"]]:
+        assert "bbox" in item and item["bbox"] is None
+    _check(body, {"$ref": "#/components/schemas/OcrResponse"})

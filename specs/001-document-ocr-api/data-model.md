@@ -42,7 +42,7 @@ All collections are always present, empty when nothing is detected (FR-018).
 | Field | Type | Notes |
 |-------|------|-------|
 | `type` | `text` \| `table` \| `formula` \| `chart` \| `other` | |
-| `bbox` | BoundingBox | pixels, page as processed |
+| `bbox` | BoundingBox or null, still always present | pixels, page as processed; null when the engine gives no position (`ocria`) |
 | `reading_order` | integer | starts at 1 within the page |
 | `text` | string \| null | recognized text, formula content, or chart text/data when available |
 | `confidence` | number 0 to 1 \| null | null when the engine gives none |

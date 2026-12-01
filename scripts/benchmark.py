@@ -1,6 +1,6 @@
 """Compare engines on the sample documents: seconds per page and, with ground truth, CER.
 
-    uv run python scripts/benchmark.py rapidocr paddle_vl
+    uv run python scripts/benchmark.py rapidocr paddle_vl ocria ocria_nano
     uv run python scripts/benchmark.py rapidocr --truth truth/   # truth/<sample name>.txt per file
     uv run python scripts/benchmark.py http://localhost:8000 http://localhost:8001 --runs 1   # running servers
     uv run python scripts/benchmark.py rapidocr --out docs/benchmark-results.md
@@ -50,13 +50,12 @@ def load_engine(name: str):
         engine = HttpEngine(name)
         engine.load()
         return engine
-    if name == "rapidocr":
-        from docuparse.engine.rapid import RapidOcrEngine as Engine
-    elif name == "paddle_vl":
-        from docuparse.engine.paddle_vl import PaddleVLEngine as Engine
-    else:
-        sys.exit(f"unknown engine {name}")
-    engine = Engine()
+    from docuparse.engine.registry import build_engine
+
+    try:
+        engine = build_engine(name)
+    except (ValueError, RuntimeError) as exc:
+        sys.exit(str(exc))
     t = time.perf_counter()
     engine.load()
     print(f"[{name}] load+warm-up {time.perf_counter() - t:.1f}s")

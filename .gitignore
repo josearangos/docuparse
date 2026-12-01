@@ -8,3 +8,6 @@ __pycache__/
 # model caches
 .paddlex/
 .cache/
+
+# downloaded model weights
+models/
