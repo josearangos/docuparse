@@ -10,7 +10,10 @@ from docuparse.main import create_app
 
 SAMPLES = Path(__file__).parents[1] / "samples"
 
-pytestmark = pytest.mark.skipif(not os.environ.get("DOCUPARSE_E2E"), reason="set DOCUPARSE_E2E=1")
+pytestmark = pytest.mark.skipif(
+    not os.environ.get("DOCUPARSE_E2E") or os.environ.get("DOCUPARSE_ENGINE") == "ocria_nano",
+    reason="set DOCUPARSE_E2E=1 (ocria_nano has its own file)",
+)
 
 
 @pytest.fixture(scope="module")

@@ -1,8 +1,8 @@
 # DocuParse
 
 Lightweight Document Intelligence REST API for Spanish business documents. It receives a PDF, PNG or
-JPEG and returns structured JSON. Two interchangeable engines are available: PaddleOCR-VL-1.6
-(text, tables, formulas, charts, layout) and RapidOCR (fast CPU, text only). See [Engines](#engines).
+JPEG and returns structured JSON. Engines are interchangeable: PaddleOCR-VL-1.6
+(default), RapidOCR, OCRia-1 and OCRia-nano-1. See [Engines](#engines).
 
 ## Architecture
 
@@ -11,8 +11,8 @@ JPEG and returns structured JSON. Two interchangeable engines are available: Pad
 ## Run
 
 ```bash
-uv sync
-uv run uvicorn docuparse.main:app --port 8000
+uv sync --extra paddle
+uv run --extra paddle uvicorn docuparse.main:app --port 8000
 ```
 
 The first start downloads the model. Wait until `GET /health` returns `healthy`.
@@ -42,14 +42,36 @@ The engine is chosen at startup with `DOCUPARSE_ENGINE`, not per request. The `/
 | Model | PaddleOCR-VL-1.6 | PP-OCRv6 via ONNX Runtime (Spanish) |
 | Output | text, tables, formulas, charts, layout | text lines with confidence and boxes |
 | CPU speed | slow (about 2 min per image on macOS) | about 1 s per page (Apple Silicon, [results](docs/benchmark-results.md)) |
-| Install | `uv sync` | `uv sync --extra fast` |
+| Install | `uv sync --extra paddle` | `uv sync --extra fast` |
+
+| | `ocria` | `ocria_nano` |
+|---|---|---|
+| Model | OCRia-1 | OCRia-nano-1 via LiteParse |
+| Output | text, tables with spans, formulas; boxes are `null` | text, tables (no spans), boxes; no formula or chart types |
+| Speed | not measured; did not prove practical on a 16 GB M2 Pro (weights offload to disk) | 0.3 to 0.5 s per page on M2 Pro CPU |
+| Install | `uv sync --extra ocria` | `uv sync --extra nano` |
+
+Download the OCRia models once (the only networked step):
+
+```bash
+uv run --extra ocria python scripts/fetch_models.py ocria
+uv run --extra nano python scripts/fetch_models.py ocria_nano
+DOCUPARSE_ENGINE=ocria_nano uv run --extra nano uvicorn docuparse.main:app --port 8003
+```
+
+Known limits of `ocria_nano`: it can miss an accent or symbol (`Medellín` read as `Medellin` and `N°`
+as `N` on the sample invoice), merged cells are not preserved, and a chart comes back as a sparse table.
+
+The OCRia model weights have their own licenses, separate from the libraries
+([OCRia-1](https://huggingface.co/llamaindex/OCRia-1),
+[OCRia-nano-1](https://huggingface.co/llamaindex/OCRia-nano-1)). Read them before any commercial use.
 
 PaddleOCR-VL's docs list ARM CPUs as unsupported, so it may not run on Apple Silicon.
 
 Compare them with `uv run python scripts/benchmark.py rapidocr paddle_vl [--truth DIR]`, where `DIR`
 holds one `<sample file name>.txt` of ground truth per sample.
 
-The interactive diagram is in `.archify/architecture-docuparse-engines-*/docuparse.html`.
+The interactive diagram is in `.archify/architecture-docuparse-four-engines-*/docuparse.html`.
 The Postman collection has one folder per engine (ports 8000 and 8001).
 
 ## Tests

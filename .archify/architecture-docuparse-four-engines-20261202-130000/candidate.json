@@ -1,0 +1,320 @@
+{
+	"schema_version": 1,
+	"diagram_type": "architecture",
+	"meta": {
+		"title": "DocuParse OCR API: four engines",
+		"output": ".archify/architecture-docuparse-four-engines-20261202-130000/docuparse.html",
+		"quality_profile": "showcase"
+	},
+	"components": [
+		{
+			"id": "client",
+			"type": "external",
+			"label": "Client",
+			"sublabel": "PDF / PNG / JPEG",
+			"pos": [
+				40,
+				200
+			],
+			"size": [
+				120,
+				70
+			]
+		},
+		{
+			"id": "api",
+			"type": "backend",
+			"label": "FastAPI App",
+			"sublabel": "POST /ocr, GET /health",
+			"pos": [
+				250,
+				200
+			],
+			"size": [
+				150,
+				70
+			]
+		},
+		{
+			"id": "service",
+			"type": "backend",
+			"label": "DocumentService",
+			"sublabel": "1 worker, 120 s timeout",
+			"pos": [
+				500,
+				200
+			],
+			"size": [
+				160,
+				70
+			]
+		},
+		{
+			"id": "engine",
+			"type": "backend",
+			"label": "DocumentEngine",
+			"sublabel": "set by DOCUPARSE_ENGINE",
+			"pos": [
+				760,
+				185
+			],
+			"size": [
+				170,
+				100
+			]
+		},
+		{
+			"id": "validation",
+			"type": "security",
+			"label": "Validation",
+			"sublabel": "type, size, pages",
+			"pos": [
+				510,
+				60
+			],
+			"size": [
+				140,
+				60
+			]
+		},
+		{
+			"id": "tmp",
+			"type": "database",
+			"label": "Temp file",
+			"sublabel": "deleted after parse",
+			"pos": [
+				510,
+				350
+			],
+			"size": [
+				140,
+				60
+			]
+		},
+		{
+			"id": "paddle-adapter",
+			"type": "backend",
+			"label": "PaddleVLEngine",
+			"sublabel": "tables, formulas, charts",
+			"pos": [
+				1130,
+				20
+			],
+			"size": [
+				170,
+				60
+			]
+		},
+		{
+			"id": "paddle",
+			"type": "cloud",
+			"label": "PaddleOCR-VL-1.6",
+			"sublabel": "layout + VLM",
+			"pos": [
+				1420,
+				20
+			],
+			"size": [
+				170,
+				60
+			]
+		},
+		{
+			"id": "rapid-adapter",
+			"type": "backend",
+			"label": "RapidOcrEngine",
+			"sublabel": "text lines only",
+			"pos": [
+				1130,
+				140
+			],
+			"size": [
+				170,
+				60
+			]
+		},
+		{
+			"id": "rapid",
+			"type": "cloud",
+			"label": "RapidOCR PP-OCRv6",
+			"sublabel": "ONNX Runtime, es",
+			"pos": [
+				1420,
+				140
+			],
+			"size": [
+				170,
+				60
+			]
+		},
+		{
+			"id": "ocria-adapter",
+			"type": "backend",
+			"label": "OcriaEngine",
+			"sublabel": "Markdown to neutral",
+			"pos": [
+				1130,
+				270
+			],
+			"size": [
+				170,
+				60
+			]
+		},
+		{
+			"id": "ocria",
+			"type": "cloud",
+			"label": "OCRia-1",
+			"sublabel": "Transformers, local",
+			"pos": [
+				1420,
+				270
+			],
+			"size": [
+				170,
+				60
+			]
+		},
+		{
+			"id": "nano-adapter",
+			"type": "backend",
+			"label": "OcriaNanoEngine",
+			"sublabel": "blocks to neutral",
+			"pos": [
+				1130,
+				390
+			],
+			"size": [
+				170,
+				60
+			]
+		},
+		{
+			"id": "nano",
+			"type": "cloud",
+			"label": "OCRia-nano-1",
+			"sublabel": "LiteParse, CPU",
+			"pos": [
+				1420,
+				390
+			],
+			"size": [
+				170,
+				60
+			]
+		}
+	],
+	"connections": [
+		{
+			"id": "upload",
+			"from": "client",
+			"to": "api",
+			"label": "multipart",
+			"variant": "emphasis"
+		},
+		{
+			"id": "process",
+			"from": "api",
+			"to": "service",
+			"label": "process()"
+		},
+		{
+			"id": "validate",
+			"from": "service",
+			"to": "validation",
+			"label": "validate"
+		},
+		{
+			"id": "write-tmp",
+			"from": "service",
+			"to": "tmp",
+			"label": "write",
+			"variant": "dashed"
+		},
+		{
+			"id": "parse",
+			"from": "service",
+			"to": "engine",
+			"label": "parse(path)"
+		},
+		{
+			"id": "to-paddle",
+			"from": "engine",
+			"to": "paddle-adapter",
+			"label": "paddle_vl (default)"
+		},
+		{
+			"id": "paddle-call",
+			"from": "paddle-adapter",
+			"to": "paddle",
+			"label": "predict"
+		},
+		{
+			"id": "to-rapid",
+			"from": "engine",
+			"to": "rapid-adapter",
+			"label": "rapidocr"
+		},
+		{
+			"id": "rapid-call",
+			"from": "rapid-adapter",
+			"to": "rapid",
+			"label": "ocr(image)"
+		},
+		{
+			"id": "to-ocria",
+			"from": "engine",
+			"to": "ocria-adapter",
+			"label": "ocria"
+		},
+		{
+			"id": "ocria-call",
+			"from": "ocria-adapter",
+			"to": "ocria",
+			"label": "generate"
+		},
+		{
+			"id": "to-nano",
+			"from": "engine",
+			"to": "nano-adapter",
+			"label": "ocria_nano"
+		},
+		{
+			"id": "nano-call",
+			"from": "nano-adapter",
+			"to": "nano",
+			"label": "parse"
+		}
+	],
+	"cards": [
+		{
+			"dot": "cyan",
+			"title": "Engine switch",
+			"items": [
+				"One engine per process, chosen at startup by DOCUPARSE_ENGINE",
+				"Same /ocr contract for all four; bbox can be null",
+				"Extras: paddle, fast, ocria, nano"
+			]
+		},
+		{
+			"dot": "emerald",
+			"title": "Output",
+			"items": [
+				"paddle_vl: text, tables, formulas, charts, boxes",
+				"rapidocr: text lines with confidence and boxes",
+				"ocria: tables with spans, formulas; no boxes",
+				"ocria_nano: text, tables without spans, boxes"
+			]
+		},
+		{
+			"dot": "rose",
+			"title": "Performance (M2 Pro)",
+			"items": [
+				"rapidocr: median 0.76 s per page",
+				"ocria_nano: median 0.25 s per page",
+				"paddle_vl: about 2 min per image (earlier note)",
+				"ocria: not measured; weights offload to disk on 16 GB"
+			]
+		}
+	]
+}

@@ -17,7 +17,7 @@ from pathlib import Path
 
 NOTICES = {
     "ocria": ("llamaindex/OCRia-1", "https://huggingface.co/llamaindex/OCRia-1"),
-    "ocria_nano": ("OCRia-nano-1", "https://huggingface.co/llamaindex"),
+    "ocria_nano": ("OCRia-nano-1", "https://huggingface.co/llamaindex/OCRia-nano-1"),
 }
 
 
@@ -43,12 +43,10 @@ def fetch_ocria(source: Path | None) -> None:
 def fetch_ocria_nano(source: Path | None) -> None:
     from liteparse import models
 
-    if source:
-        _copy(source, Path(os.environ.get("DOCUPARSE_OCRIA_NANO_MODEL", "models/ocria-nano-1")))
-        print("Copied. Point the LiteParse model store at it if it does not find the model.")
-    else:
-        models.pull("ocria-nano")
-        print("ocria-nano is in the LiteParse model store")
+    if source and not source.is_dir():
+        sys.exit(f"--from must be an existing directory: {source}")
+    models.pull("ocria-nano", from_dir=str(source) if source else None)
+    print("ocria-nano is in the LiteParse model store")
 
 
 def main() -> None:

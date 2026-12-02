@@ -9,7 +9,25 @@ router = APIRouter()
 _ERRORS = {code: {"model": ErrorResponse} for code in (400, 413, 415, 422, 500, 503, 504)}
 
 
-@router.post("/ocr", response_model=OcrResponse, responses=_ERRORS)
+# The handler reads the form itself (to return its own errors), so the upload is declared here
+# for the OpenAPI schema and the "Try it out" button in /docs.
+_UPLOAD = {
+    "requestBody": {
+        "required": True,
+        "content": {
+            "multipart/form-data": {
+                "schema": {
+                    "type": "object",
+                    "required": ["file"],
+                    "properties": {"file": {"type": "string", "format": "binary"}},
+                }
+            }
+        },
+    }
+}
+
+
+@router.post("/ocr", response_model=OcrResponse, responses=_ERRORS, openapi_extra=_UPLOAD)
 async def ocr(request: Request) -> OcrResponse:
     form = await request.form()
     files = [v for _, v in form.multi_items() if hasattr(v, "read")]

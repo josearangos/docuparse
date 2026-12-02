@@ -119,3 +119,21 @@ was run yet.
   links to both licenses. The plan does not try to enforce any of this in code.
 - Not stated in either license: any explicit rule for self-hosted internal use beyond the Research
   Purposes definition.
+
+## R2 spike results (T018, 2026-12-02, Apple M2 Pro, 16 GB, CPU)
+
+- Python 3.12.11, `liteparse` 2.21.5. Model package `ocria-nano@1.0.0`, 75 MB, installed in
+  `~/.cache/liteparse/models/ocria-nano`. API: `from liteparse import models; models.pull("ocria-nano")`
+  (`models` is a submodule; `import liteparse` alone does not expose it).
+- `LiteParse(ocr_backend="ocria-nano", extract_blocks=True)` returns objects: `page.width`, `page.height`,
+  `page.blocks[]` (`kind`, `text`, `rows`, `lines`, `bbox{x,y,width,height}`), `page.text_items[]` with `confidence`.
+  Blocks themselves carry no confidence.
+- Table blocks appear as kind `merged_table` (not in the documented list). Cells have `text` and `bbox`,
+  **no row or column spans**. A synthetic merged-cell image came back as a one-cell header row and lost
+  the rowspan column text.
+- Units: PDF pages are in points; images are reported at pixels * 72/150.
+- Time per page: 0.07 s to 0.4 s for images and the scanned PDF; 3.6 s for the first parse (informe.pdf).
+- Offline: parsing `factura.png` succeeds with network denied by `sandbox-exec`.
+- Spanish: `ñ` and most accents survive. Misses on `factura.png`: `Medellín` read as `Medellin`,
+  `N°` read as `N`. `Medellín` is correct in `informe.pdf`.
+- Chart in `formulas_graficos.png` comes back as a mostly empty table of axis labels.
