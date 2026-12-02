@@ -41,14 +41,14 @@ The engine is chosen at startup with `DOCUPARSE_ENGINE`, not per request. The `/
 |---|---|---|
 | Model | PaddleOCR-VL-1.6 | PP-OCRv6 via ONNX Runtime (Spanish) |
 | Output | text, tables, formulas, charts, layout | text lines with confidence and boxes |
-| CPU speed | slow (about 2 min per image on macOS) | about 1 s per page (Apple Silicon, [results](docs/benchmark-results.md)) |
+| CPU speed | slow (median 58 s per page on M2 Pro, [results](docs/benchmark-results.md)) | under 1 s per page median (Apple Silicon, [results](docs/benchmark-results.md)) |
 | Install | `uv sync --extra paddle` | `uv sync --extra fast` |
 
 | | `ocria` | `ocria_nano` |
 |---|---|---|
 | Model | OCRia-1 | OCRia-nano-1 via LiteParse |
 | Output | text, tables with spans, formulas; boxes are `null` | text, tables (no spans), boxes; no formula or chart types |
-| Speed | not measured; did not prove practical on a 16 GB M2 Pro (weights offload to disk) | 0.3 to 0.5 s per page on M2 Pro CPU |
+| Speed | not measured; did not prove practical on a 16 GB M2 Pro (weights offload to disk) | median 0.25 s per page on M2 Pro CPU |
 | Install | `uv sync --extra ocria` | `uv sync --extra nano` |
 
 Download the OCRia models once (the only networked step):
@@ -73,6 +73,24 @@ holds one `<sample file name>.txt` of ground truth per sample.
 
 The interactive diagram is in `.archify/architecture-docuparse-four-engines-*/docuparse.html`.
 The Postman collection has one folder per engine (ports 8000 and 8001).
+
+## Benchmark
+
+Seconds per page, all samples are one page. Measured on 2026-12-02 on an Apple M2 Pro (16 GB) with the
+synthetic samples in `tests/samples`. `rapidocr` and `ocria_nano`: best of 3 runs. `paddle_vl`: 1 run,
+stopped before `informe.pdf` to free memory, and other work ran on the machine during part of it.
+`ocria` is not included: it did not complete a page on this machine. Accuracy (CER) was not measured.
+
+| File | `rapidocr` | `ocria_nano` | `paddle_vl` |
+|---|---|---|---|
+| contrato.pdf | 0.77 | 0.39 | 59.45 |
+| contrato.png | 0.57 | 0.22 | 34.45 |
+| en_blanco.png | 0.16 | 0.06 | 2.47 |
+| escaneado.pdf | 0.76 | 0.39 | 90.62 |
+| factura.png | 0.81 | 0.25 | 73.63 |
+| formulas_graficos.png | 0.76 | 0.24 | 56.31 |
+| informe.pdf | 1.16 | 0.45 | not finished |
+| **median** | **0.76** | **0.25** | **57.88** (6 of 7) |
 
 ## Tests
 

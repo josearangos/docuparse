@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
-  "receiptId": "76b3957d-b04b-4bb9-9fef-32ef1981e9e4",
+  "receiptId": "d5285f11-216a-477a-8e6b-0b18d4fbab41",
   "status": "current",
   "command": "deliver",
   "type": "architecture",
   "input": "/Users/josearangos/Documents/Study/docuparse/.archify/architecture-docuparse-four-engines-20261202-130000/candidate.json",
   "output": "/Users/josearangos/Documents/Study/docuparse/.archify/architecture-docuparse-four-engines-20261202-130000/docuparse.html",
   "specification": {
-    "sha256": "62abb1d03087adbb8b35766673fc7d0657dae2471bae18c1786e3a0e93c65d3b",
-    "bytes": 5031
+    "sha256": "5eaf4ef6dd2dfd464916d34b9ac82c486b19706c0b624b5d8201d5bfbcaa307d",
+    "bytes": 5032
   },
   "artifact": {
-    "sha256": "280198a40be4141b8b5a5cd06237609a0c20ae27b7f3c61df77b6df90200d1d9",
-    "bytes": 771306
+    "sha256": "5cf42fe872ae4b365b827ba0a5cd19625e2050961077b1c161c2b0f69c32b1db",
+    "bytes": 771307
   }
 }

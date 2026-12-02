@@ -312,7 +312,7 @@
 			"items": [
 				"rapidocr: median 0.76 s per page",
 				"ocria_nano: median 0.25 s per page",
-				"paddle_vl: about 2 min per image (earlier note)",
+				"paddle_vl: median 58 s per page (6 of 7 samples)",
 				"ocria: not measured; weights offload to disk on 16 GB"
 			]
 		}
